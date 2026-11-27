@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dişli aşınması: ince yağ ve kalın yağ</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2328;--mut:#5d6872;--panel:#fff;--line:#d5d2ca;--thin:#d4491f;--thick:#1f6fa8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15191d;--fg:#e8e6e1;--mut:#9aa4ad;--panel:#1e2429;--line:#333c43;--thin:#ff7a50;--thick:#5fb0ea}}
+:root[data-theme="dark"]{--bg:#15191d;--fg:#e8e6e1;--mut:#9aa4ad;--panel:#1e2429;--line:#333c43;--thin:#ff7a50;--thick:#5fb0ea}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Bahnschrift","Segoe UI",system-ui,sans-serif;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.15;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+.lead{color:var(--mut);max-width:60ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card h2{margin:0;padding:12px 14px 0;font-size:1.05rem}
+.card h2 small{display:block;color:var(--mut);font-weight:400;font-size:.85rem}
+canvas{width:100%;display:block}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0;padding:10px 14px 14px;font-size:.92rem}
+dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ctl{margin:20px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ctl label{font-weight:700;min-width:140px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--thick)}
+button{font:inherit;font-weight:700;padding:8px 16px;border-radius:8px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--thick);outline-offset:2px}
+.chart{padding:12px}
+.note{color:var(--mut);font-size:.88rem;max-width:75ch;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>İki dişli, iki yağ: aşınma nasıl farklılaşıyor?</h1>
+<p class="lead">Birbirine geçmiş iki dişli aynı yükle ve aynı hızla dönüyor. Soldakinde ince yağ, sağdakinde kalın yağ var. Süreyi ilerlettikçe diş profilindeki kayıp ve yağdaki metal parçacıklar artıyor.</p>
+
+<div class="grid">
+<section class="card"><h2>İnce yağ <small>ISO VG 32 (akışkan)</small></h2>
+<canvas id="c0" width="720" height="360" role="img" aria-label="İnce yağda dönen dişli çifti"></canvas>
+<dl><dt>Aşınma derinliği</dt><dd id="w0"></dd><dt>Yağ filmi oranı (λ)</dt><dd>0,8 (sınır yağlama)</dd><dt>Yağdaki metal parçacık</dt><dd id="p0"></dd></dl></section>
+<section class="card"><h2>Kalın yağ <small>ISO VG 320 (koyu)</small></h2>
+<canvas id="c1" width="720" height="360" role="img" aria-label="Kalın yağda dönen dişli çifti"></canvas>
+<dl><dt>Aşınma derinliği</dt><dd id="w1"></dd><dt>Yağ filmi oranı (λ)</dt><dd>2,2 (karışık yağlama)</dd><dt>Yağdaki metal parçacık</dt><dd id="p1"></dd></dl></section>
+</div>
+
+<div class="ctl">
+<label for="h">Çalışma süresi: <span id="hv">0</span> saat</label>
+<input id="h" type="range" min="0" max="1000" step="5" value="0">
+<button id="play" type="button">Zamanı ilerlet</button>
+</div>
+
+<section class="card chart"><canvas id="ch" width="720" height="260" role="img" aria-label="Süreye göre aşınma derinliği grafiği"></canvas></section>
+
+<section class="card chart" style="margin-top:16px"><h2 style="padding:0 0 8px">Stribeck eğrisi <small>Sürtünme katsayısı ve yağlama rejimleri</small></h2><canvas id="st" width="720" height="300" role="img" aria-label="Stribeck eğrisi: sürtünme katsayısının Hersey sayısına göre değişimi"></canvas><p class="note" style="margin:8px 0 0">Yatay eksen Hersey sayısıdır (viskozite × hız / yük). İki yağ da aynı noktadan başlar. Aşınma yüzey pürüzlülüğünü artırdığı için nokta zamanla sola, sınır yağlama yönüne kayar. İnce yağda aşınma daha hızlı olduğundan nokta daha çok kayar ve sürtünme daha çok yükselir. Daha da sağa gidilirse yağın kendi iç sürtünmesi sürtünmeyi yeniden yükseltir. Eğri şematiktir, ölçüm değildir.</p></section>
+
+<p class="note">Bu sayfa gerçek bir deney verisi değil, aşınma eğilimini göstermek için hazırlanmış basit bir modeldir: kısa süreli bir alışma aşınması, ardından sabit hızda ilerleyen aşınma. Dişlerdeki incelme görsel olarak büyütülmüştür; gerçekte kayıplar mikrometre düzeyindedir. Kalın yağ aşınmayı azaltır, ancak sürtünme ve ısınmayı artırabilir; doğru viskozite hız, yük ve sıcaklığa göre seçilir.</p>
+</main>
+<script>
+const N=14,R=110,M=2*R/N,P=2*Math.PI/N;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cfg=[{a:6,b:.030,tau:60,oil:'rgba(235,200,110,.55)'},{a:3,b:.008,tau:80,oil:'rgba(150,95,25,.75)'}];
+const wear=(i,t)=>cfg[i].a*(1-Math.exp(-t/cfg[i].tau))+cfg[i].b*t;
+let hours=0,theta=0;
+const $=id=>document.getElementById(id);
+const parts=[0,1].map(()=>Array.from({length:110},()=>({x:Math.random()*720,y:Math.random()*360,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,r:1+Math.random()*1.6})));
+
+function outline(ctx,cx,cy,rot,f){
+  const rt=R+M-f*M*.3,rr=R-1.25*M,hr=.30*P-f*.09*P,ht=.12*P-f*.05*P;
+  ctx.beginPath();
+  for(let k=0;k<N;k++){
+    const a=rot+k*P,pt=(ang,r)=>[cx+r*Math.cos(ang),cy+r*Math.sin(ang)];
+    let p=pt(a-hr,rr);k?ctx.lineTo(...p):ctx.moveTo(...p);
+    ctx.lineTo(...pt(a-ht,rt));ctx.lineTo(...pt(a+ht,rt));ctx.lineTo(...pt(a+hr,rr));
+    ctx.arc(cx,cy,rr,a+hr,a+P-hr);
+  }
+  ctx.closePath();
+}
+function gear(ctx,cx,cy,rot,f){
+  outline(ctx,cx,cy,rot,0);ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+  outline(ctx,cx,cy,rot,f);
+  const g=ctx.createRadialGradient(cx-30,cy-30,10,cx,cy,R+M);g.addColorStop(0,'#c5ccd3');g.addColorStop(1,'#7d8791');
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='#2a3036';ctx.lineWidth=2;ctx.stroke();
+  if(f>0){ctx.strokeStyle='rgba(200,70,25,'+Math.min(.85,f*.9)+')';ctx.lineWidth=1+f*3;ctx.stroke();}
+  ctx.beginPath();ctx.arc(cx,cy,R*.22,0,7);ctx.fillStyle='#2a3036';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,R*.08,0,7);ctx.fillStyle='#aab3bc';ctx.fill();
+}
+function draw(i){
+  const ctx=$('c'+i).getContext('2d'),w=wear(i,hours),f=Math.min(w/40,1.1);
+  ctx.fillStyle=cfg[i].oil;ctx.clearRect(0,0,720,360);ctx.fillRect(0,0,720,360);
+  const n=Math.round(Math.min(110,w*2.6));
+  ctx.fillStyle='rgba(60,65,70,.85)';
+  for(let k=0;k<n;k++){const q=parts[i][k];q.x=(q.x+q.vx+720)%720;q.y=(q.y+q.vy+360)%360;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill();}
+  gear(ctx,250,180,theta,f);gear(ctx,470,180,Math.PI+Math.PI/N-theta,f);
+}
+function readout(){
+  $('hv').textContent=hours;
+  [0,1].forEach(i=>{const w=wear(i,hours);
+    $('w'+i).textContent=w.toFixed(1).replace('.',',')+' µm';
+    $('p'+i).textContent=w<5?'Çok az':w<15?'Az':w<30?'Orta':'Yüksek';});
+}
+function chart(){
+  const c=$('ch'),ctx=c.getContext('2d'),cs=getComputedStyle(document.documentElement);
+  const fg=cs.getPropertyValue('--fg'),mut=cs.getPropertyValue('--mut'),ln=cs.getPropertyValue('--line');
+  const L=60,T=30,W=c.width-L-20,H=c.height-T-44,mx=40;
+  ctx.clearRect(0,0,c.width,c.height);ctx.font='14px sans-serif';
+  ctx.fillStyle=mut;ctx.strokeStyle=ln;ctx.lineWidth=1;
+  for(let v=0;v<=mx;v+=10){const y=T+H-H*v/mx;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+W,y);ctx.stroke();ctx.fillText(v,L-30,y+4);}
+  for(let t=0;t<=1000;t+=250){ctx.fillText(t+' sa',L+W*t/1000-14,T+H+20);}
+  ctx.save();ctx.translate(14,T+H/2+40);ctx.rotate(-Math.PI/2);ctx.fillText('Aşınma derinliği (µm)',0,0);ctx.restore();
+  [['--thin',0,'İnce yağ'],['--thick',1,'Kalın yağ']].forEach(([v,i,name])=>{
+    const col=cs.getPropertyValue(v);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();
+    for(let t=0;t<=1000;t+=10){const x=L+W*t/1000,y=T+H-H*wear(i,t)/mx;t?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.stroke();
+    const x=L+W*hours/1000,y=T+H-H*wear(i,hours)/mx;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();
+    ctx.fillText(name,L+10+i*110,18);ctx.fillRect(L-2+i*110-0,10,0,0);
+  });
+  ctx.strokeStyle=fg;ctx.globalAlpha=.3;ctx.beginPath();const xx=L+W*hours/1000;ctx.moveTo(xx,T);ctx.lineTo(xx,T+H);ctx.stroke();ctx.globalAlpha=1;
+}
+function stribeck(){
+  const c=$('st'),ctx=c.getContext('2d'),cs=getComputedStyle(document.documentElement);
+  const mut=cs.getPropertyValue('--mut'),ln=cs.getPropertyValue('--line'),fg=cs.getPropertyValue('--fg');
+  const L=60,T=34,W=c.width-L-20,H=c.height-T-52,lo=-1,hi=2,my=.14;
+  const mu=x=>.008+.12/(1+Math.pow(x/2,2.5))+.003*Math.pow(x,.45);
+  const X=x=>L+W*(Math.log10(x)-lo)/(hi-lo),Y=m=>T+H-H*m/my;
+  ctx.clearRect(0,0,c.width,c.height);ctx.font='14px sans-serif';
+  const zones=[[.1,1.5,'Sınır','rgba(212,73,31,.12)'],[1.5,15,'Karışık','rgba(220,170,40,.14)'],[15,100,'Hidrodinamik','rgba(31,111,168,.12)']];
+  zones.forEach(([a,b,n,col])=>{ctx.fillStyle=col;ctx.fillRect(X(a),T,X(b)-X(a),H);ctx.fillStyle=mut;ctx.fillText(n,(X(a)+X(b))/2-ctx.measureText(n).width/2,T+16);});
+  ctx.strokeStyle=ln;ctx.lineWidth=1;ctx.fillStyle=mut;
+  for(let v=0;v<=.14;v+=.04){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+W,Y(v));ctx.stroke();ctx.fillText(v.toFixed(2).replace('.',','),8,Y(v)+4);}
+  [.1,1,10,100].forEach(x=>{ctx.fillText(String(x).replace('.',','),X(x)-8,T+H+18);});
+  ctx.fillText('Hersey sayısı (viskozite × hız / yük)',L+W/2-110,T+H+40);
+  ctx.strokeStyle=fg;ctx.lineWidth=3;ctx.beginPath();
+  for(let i=0;i<=200;i++){const x=Math.pow(10,lo+(hi-lo)*i/200);i?ctx.lineTo(X(x),Y(mu(x))):ctx.moveTo(X(x),Y(mu(x)));}
+  ctx.stroke();
+  [[0,'--thin','İnce yağ'],[1,'--thick','Kalın yağ']].forEach(([i,v,n])=>{const xe=t=>3/(1+.08*wear(i,t));const x=xe(hours);ctx.strokeStyle=cs.getPropertyValue(v);ctx.lineWidth=4;ctx.beginPath();for(let t=0;t<=hours;t+=5){const q=xe(t);t?ctx.lineTo(X(q),Y(mu(q))):ctx.moveTo(X(q),Y(mu(q)));}ctx.stroke();
+    const col=cs.getPropertyValue(v);ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(x),Y(mu(x)),8,0,7);ctx.fill();
+    ctx.fillText(n+' (μ≈'+mu(x).toFixed(3).replace('.',',')+')',X(x)+12,Y(mu(x))-10+i*22);
+  });
+}
+function update(){readout();chart();stribeck();if(reduce){draw(0);draw(1);}}
+function loop(){if(!reduce)theta+=.012;draw(0);draw(1);requestAnimationFrame(loop);}
+$('h').addEventListener('input',e=>{hours=+e.target.value;update();});
+let timer=null;
+$('play').addEventListener('click',()=>{
+  if(timer){clearInterval(timer);timer=null;$('play').textContent='Zamanı ilerlet';return;}
+  if(hours>=1000){hours=0;}
+  $('play').textContent='Durdur';
+  timer=setInterval(()=>{hours=Math.min(1000,hours+5);$('h').value=hours;update();if(hours>=1000){clearInterval(timer);timer=null;$('play').textContent='Zamanı ilerlet';}},40);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',chart);
+update();loop();
+</script>
+</body>
+</html>
